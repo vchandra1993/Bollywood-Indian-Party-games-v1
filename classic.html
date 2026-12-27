@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bollywood Jeopardy! Classic (2000–2025)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --gold-primary: #f5b700; --gold-bright: #fde047; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background-color: #09061e; color: #ffffff; min-height: 100dvh; overflow-x: hidden;
+      padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent;
+    }
+    @media (min-width: 768px) { .game-lock { height: 100dvh; overflow: hidden; } }
+    .font-display { font-family: "Cinzel", serif; }
+    .aurora-bg {
+      position: fixed; inset: 0; z-index: -2; overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.16) 0%, transparent 50%),
+        linear-gradient(160deg, #0d0728 0%, #09133a 55%, #0c1747 100%);
+    }
+    .orb { position: absolute; border-radius: 9999px; filter: blur(80px); opacity: 0.42; animation: floatOrb 12s ease-in-out infinite alternate; }
+    .orb-1 { width: 340px; height: 340px; background: #06b6d4; top: -80px; left: -60px; }
+    .orb-2 { width: 380px; height: 380px; background: #6366f1; top: 10%; right: -100px; animation-delay: -4s; }
+    .orb-3 { width: 340px; height: 340px; background: #3b82f6; bottom: -100px; left: 28%; animation-delay: -7s; }
+    @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(32px, 24px) scale(1.1); } }
+    .grid-overlay { position: fixed; inset: 0; z-index: -1; background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 32px 32px; pointer-events: none; }
+    .glass-panel { background: rgba(16, 18, 52, 0.66); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1.5px solid rgba(56, 189, 248, 0.42); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+    .category-tile { background: linear-gradient(180deg, rgba(14, 116, 144, 0.58) 0%, rgba(15, 23, 89, 0.92) 100%); border: 1.5px solid rgba(103, 232, 249, 0.55); }
+    .jeopardy-tile { background: linear-gradient(145deg, rgba(16, 36, 138, 0.84) 0%, rgba(8, 19, 84, 0.92) 100%); border: 1.5px solid rgba(103, 232, 249, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 14px rgba(0, 0, 0, 0.45); transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .jeopardy-tile:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--gold-bright); box-shadow: 0 0 20px rgba(56, 189, 248, 0.4), 0 10px 22px rgba(0, 0, 0, 0.5); }
+    .jeopardy-tile:disabled { opacity: 0.28; cursor: not-allowed; background: rgba(6, 11, 40, 0.55); }
+    .btn-classic { background: linear-gradient(90deg, #06b6d4 0%, #6366f1 100%); color: #ffffff; box-shadow: 0 8px 22px rgba(99, 102, 241, 0.38); }
+    .btn-gold { background: linear-gradient(180deg, #fde047 0%, #f5b700 60%, #d69600 100%); color: #070d2d; box-shadow: 0 6px 20px rgba(245, 183, 0, 0.35); }
+    .player-active { border-color: var(--gold-bright) !important; box-shadow: 0 0 18px rgba(253, 224, 71, 0.38); }
+    .modal-sheet { max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+    .marquee-stage { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; opacity: 0.22; }
+    .marquee-track { display: flex; width: max-content; gap: 18px; animation: slideLeft 28s linear infinite; }
+    .marquee-track.reverse { animation: slideRight 34s linear infinite; }
+    @keyframes slideLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @keyframes slideRight { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+    .reel-pill { padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(253, 224, 71, 0.35); background: rgba(255, 255, 255, 0.05); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fde68a; white-space: nowrap; }
+    .fly-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .flyer { position: absolute; font-size: clamp(1.5rem, 3.2vw, 2.75rem); filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45)); will-change: transform, opacity; animation: flyAcross var(--dur, 16s) linear var(--delay, 0s) infinite; }
+    @keyframes flyAcross {
+      0% { transform: translate3d(-14vw, var(--y-start, 20vh), 0) rotate(var(--r-start, -18deg)) scale(var(--scale, 1)); opacity: 0; }
+      10% { opacity: 0.85; }
+      50% { transform: translate3d(52vw, var(--y-mid, 12vh), 0) rotate(var(--r-mid, 14deg)) scale(calc(var(--scale, 1) * 1.08)); opacity: 0.92; }
+      90% { opacity: 0.85; }
+      100% { transform: translate3d(116vw, var(--y-end, 26vh), 0) rotate(var(--r-end, 28deg)) scale(var(--scale, 1)); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .marquee-track, .flyer { animation: none !important; } }
+  </style>
+</head>
+<body class="selection:bg-cyan-400 selection:text-slate-950">
+  <!-- Sliding Marquee Ribbons -->
+  <div class="marquee-stage flex flex-col justify-between py-6" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="reel-pill">🎬 2000–2025 Era</span>
+      <span class="reel-pill">⚡ Daily Doubles</span>
+      <span class="reel-pill">🎭 Iconic Dialogues</span>
+      <span class="reel-pill">💃 Dance Floor Hits</span>
+      <span class="reel-pill">🏆 Final Jeopardy</span>
+      <span class="reel-pill">🎬 2000–2025 Era</span>
+      <span class="reel-pill">⚡ Daily Doubles</span>
+      <span class="reel-pill">🎭 Iconic Dialogues</span>
+      <span class="reel-pill">💃 Dance Floor Hits</span>
+      <span class="reel-pill">🏆 Final Jeopardy</span>
+    </div>
+    <div class="marquee-track reverse">
+      <span class="reel-pill">🎓 3 Idiots</span>
+      <span class="reel-pill">🥊 Dangal</span>
+      <span class="reel-pill">👻 Stree 2</span>
+      <span class="reel-pill">🎤 Gully Boy</span>
+      <span class="reel-pill">🚂 Jab We Met</span>
+      <span class="reel-pill">🎓 3 Idiots</span>
+      <span class="reel-pill">🥊 Dangal</span>
+      <span class="reel-pill">👻 Stree 2</span>
+      <span class="reel-pill">🎤 Gully Boy</span>
+      <span class="reel-pill">🚂 Jab We Met</span>
+    </div>
+  </div>
+  <!-- Floating Cinema Emoji Layer -->
+  <div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
+  <div class="aurora-bg" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden pointer-events-none">
+    <div id="toast-msg" class="bg-amber-300 text-slate-950 font-bold px-5 py-2 rounded-full shadow-2xl text-sm"></div>
+  </div>
+
+  <!-- Setup Screen -->
+  <div id="setup-screen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#060b28]/65 backdrop-blur-md overflow-y-auto">
+    <div class="glass-panel modal-sheet w-full max-w-3xl rounded-3xl p-5 sm:p-8 text-center my-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-cyan-300/30 text-cyan-200 text-xs font-bold">← Home</a>
+        <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-300/40 text-cyan-200 text-[10px] sm:text-xs font-bold uppercase tracking-wider">Classic Full Mix • 2000–2025</span>
+        <span class="w-16 hidden sm:inline"></span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-sky-300 to-indigo-300 leading-tight">BOLLYWOOD JEOPARDY!</h1>
+      <p class="text-slate-200/90 text-xs sm:text-sm max-w-xl mx-auto mt-2 mb-5">5 rotating categories from a <strong>50-category pool</strong>, 2 hidden Daily Doubles, <strong>120s must-timer</strong> (reveal anytime), SFX, and Final Jeopardy.</p>
+      <div class="mb-4">
+        <div class="inline-flex gap-1.5 bg-black/30 p-1.5 rounded-2xl border border-cyan-300/20">
+          <button type="button" data-team-count="1" class="team-count-btn px-4 py-1.5 rounded-xl font-bold text-sm cursor-pointer">1</button>
+          <button type="button" data-team-count="2" class="team-count-btn px-4 py-1.5 rounded-xl font-bold text-sm cursor-pointer">2</button>
+          <button type="button" data-team-count="3" class="team-count-btn px-4 py-1.5 rounded-xl font-bold text-sm cursor-pointer">3</button>
+          <button type="button" data-team-count="4" class="team-count-btn px-4 py-1.5 rounded-xl font-bold text-sm cursor-pointer">4</button>
+        </div>
+      </div>
+      <div id="setup-team-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mx-auto mb-5"></div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs text-cyan-100 mb-6">
+        <span class="px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-400/30">✨ <strong id="fresh-count" class="text-amber-300">50</strong> / <strong id="total-theme-count">50</strong> fresh categories</span>
+        <button id="reset-history-btn" type="button" class="px-3 py-1 rounded-full bg-rose-950/70 hover:bg-rose-900 border border-rose-400/30 text-rose-200 font-semibold cursor-pointer">Reset History</button>
+      </div>
+      <button id="start-game-btn" type="button" class="btn-classic w-full sm:w-auto px-10 py-3.5 rounded-2xl font-display font-black text-base sm:text-lg tracking-wider cursor-pointer">LIGHTS, CAMERA, PLAY! →</button>
+    </div>
+  </div>
+
+  <!-- Main Game Shell (100dvh locked on laptop/desktop, fluid on phones) -->
+  <div id="game-shell" class="game-lock hidden flex-col w-full max-w-[1440px] mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 gap-2.5 sm:gap-3">
+    <header class="glass-panel shrink-0 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 sm:px-4 py-2">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-cyan-200 text-xs font-bold">Home</a>
+        <div>
+          <h1 class="font-display text-sm sm:text-xl font-black text-cyan-200 leading-none">CLASSIC FULL MIX</h1>
+          <p class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5"><span id="remaining-count" class="text-amber-300 font-bold">25</span> tiles left • 2 Daily Doubles</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="sound-toggle-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"><span id="sound-icon">🔊</span> <span id="sound-label" class="hidden sm:inline">SFX On</span></button>
+        <button id="final-jeopardy-btn" type="button" class="btn-gold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-black cursor-pointer">★ Final Jeopardy</button>
+        <button id="reset-game-btn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reset</button>
+      </div>
+    </header>
+    <section id="scoreboard" class="shrink-0 grid gap-2 sm:gap-2.5"></section>
+    <main class="flex-1 min-h-0 overflow-x-auto pb-1 md:pb-0">
+      <div id="game-board" class="min-w-[600px] sm:min-w-[660px] h-full grid grid-cols-5 grid-rows-[auto_repeat(5,minmax(0,1fr))] gap-1.5 sm:gap-2.5"></div>
+    </main>
+  </div>
+
+  <!-- Clue Modal -->
+  <div id="clue-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-panel modal-sheet w-full max-w-4xl rounded-3xl p-4 sm:p-7 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-300/20 pb-3">
+        <div>
+          <p id="modal-category" class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-cyan-300"></p>
+          <p id="modal-value" class="font-display text-2xl sm:text-4xl font-black text-amber-300"></p>
+        </div>
+        <div id="clue-timer-box" class="flex items-center gap-2 bg-black/40 border border-cyan-300/30 rounded-2xl px-3.5 py-1.5">
+          <span id="clue-timer-display" class="font-mono text-xl font-black text-amber-300 w-14 text-center">120</span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-black uppercase tracking-wider">MUST TIMER</span>
+        </div>
+      </div>
+
+      <!-- Daily Double Wager Panel -->
+      <div id="daily-double-panel" class="hidden flex-col items-center text-center py-4 gap-4">
+        <h2 class="font-display text-3xl sm:text-5xl font-black text-amber-300">DAILY DOUBLE!</h2>
+        <p class="text-slate-200 text-sm sm:text-base">Active Team: <strong id="dd-player-name" class="text-cyan-300"></strong> • Max: <strong id="dd-max-wager" class="text-amber-300"></strong></p>
+        <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
+          <input id="dd-wager-input" type="number" min="5" step="5" class="flex-1 px-4 py-3 rounded-xl bg-black/50 border border-cyan-300/50 text-white font-bold text-lg" />
+          <button id="dd-submit-wager-btn" type="button" class="btn-gold px-6 py-3 rounded-xl font-black cursor-pointer">Lock Wager</button>
+        </div>
+        <p id="dd-error" class="text-rose-300 text-sm font-semibold hidden"></p>
+      </div>
+
+      <!-- Clue Content Panel -->
+      <div id="clue-content-panel" class="flex flex-col items-center text-center gap-4 sm:gap-5 py-2">
+        <p id="modal-clue-text" class="text-lg sm:text-3xl font-semibold text-white max-w-3xl leading-snug"></p>
+        <div id="modal-answer-box" class="hidden w-full max-w-2xl bg-cyan-400/15 border-2 border-cyan-300 rounded-2xl p-4">
+          <p class="text-xs font-bold uppercase tracking-widest text-cyan-200 mb-1">Answer</p>
+          <p id="modal-answer-text" class="font-display text-xl sm:text-3xl font-black text-amber-300"></p>
+        </div>
+        <!-- Unlocked Reveal Answer button: clickable anytime during the 120s countdown -->
+        <button id="reveal-answer-btn" type="button" class="btn-classic px-8 py-3 rounded-2xl font-black uppercase tracking-wider cursor-pointer transition hover:brightness-110">Reveal Answer</button>
+        <div id="scoring-panel" class="hidden w-full flex-col gap-3 pt-2 border-t border-cyan-300/20">
+          <div id="scoring-buttons" class="flex justify-center"></div>
+          <button id="skip-clue-btn" type="button" class="mx-auto px-6 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold cursor-pointer">Skip / Close Tile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Jeopardy Modal -->
+  <div id="fj-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md">
+    <div class="glass-panel modal-sheet w-full max-w-4xl rounded-3xl p-5 sm:p-8 text-center">
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-amber-300 mb-3">FINAL JEOPARDY!</h2>
+      <!-- Phase 1: Wager -->
+      <div id="fj-phase-wager" class="flex flex-col items-center gap-4 sm:gap-5">
+        <div class="bg-black/40 border border-cyan-300/40 rounded-2xl px-6 py-4 w-full max-w-xl">
+          <p class="text-xs uppercase tracking-widest text-cyan-300 font-bold">Category</p>
+          <p id="fj-category-name" class="font-display text-xl sm:text-2xl font-black text-white mt-1"></p>
+        </div>
+        <div id="fj-wager-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl"></div>
+        <button id="fj-reveal-clue-btn" type="button" class="btn-classic px-8 py-3.5 rounded-2xl font-display font-black cursor-pointer">Lock Wagers &amp; Reveal Clue</button>
+      </div>
+      <!-- Phase 2: Clue & 120s Must Timer -->
+      <div id="fj-phase-clue" class="hidden flex-col items-center gap-4 sm:gap-5">
+        <div class="flex items-center gap-3 bg-black/40 border border-cyan-300/30 rounded-2xl px-4 py-2">
+          <span id="fj-timer-display" class="font-mono text-2xl font-black text-amber-300 w-14 text-center">120</span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-black uppercase tracking-wider">MUST TIMER</span>
+        </div>
+        <p id="fj-clue-text" class="text-lg sm:text-3xl font-semibold text-white max-w-3xl leading-snug"></p>
+        <div id="fj-answer-box" class="hidden w-full max-w-2xl bg-cyan-400/15 border-2 border-cyan-300 rounded-2xl p-4">
+          <p id="fj-answer-text" class="font-display text-xl sm:text-3xl font-black text-amber-300"></p>
+        </div>
+        <!-- Unlocked Reveal Final Answer button -->
+        <button id="fj-reveal-answer-btn" type="button" class="btn-classic px-8 py-3 rounded-2xl font-black cursor-pointer transition hover:brightness-110">Reveal Final Answer</button>
+        <div id="fj-scoring-panel" class="hidden w-full flex-col gap-3">
+          <div id="fj-scoring-rows" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <button id="fj-finish-btn" type="button" class="btn-gold mx-auto px-8 py-3.5 rounded-2xl font-display font-black cursor-pointer">Crown the Winner! 🏆</button>
+        </div>
+      </div>
+      <!-- Phase 3: Winner -->
+      <div id="fj-phase-winner" class="hidden flex-col items-center gap-5">
+        <h3 id="winner-banner" class="font-display text-2xl sm:text-4xl font-black text-amber-300"></h3>
+        <div id="final-leaderboard" class="w-full max-w-xl flex flex-col gap-2.5"></div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="fj-close-btn" type="button" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold cursor-pointer">Back to Board</button>
+          <button id="fj-play-again-btn" type="button" class="btn-classic px-7 py-2.5 rounded-xl font-black cursor-pointer">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80">
+    <div class="glass-panel w-full max-w-md rounded-2xl p-6 text-center">
+      <h3 class="font-display text-2xl font-black text-cyan-200 mb-2">Reset Game?</h3>
+      <p class="text-slate-200 text-sm mb-5">Scores will reset to $0 and all 25 tiles will restore.</p>
+      <div class="flex justify-center gap-3">
+        <button id="cancel-reset-btn" type="button" class="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold cursor-pointer">Cancel</button>
+        <button id="confirm-reset-btn" type="button" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold cursor-pointer">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const STORAGE_KEY = "bollywood_jeopardy_classic_used_v2";
+  const FJ_STORAGE_KEY = "bollywood_jeopardy_classic_fj_used_v1";
+  const VALUES = [200, 400, 600, 800, 1000];
+  const DAILY_DOUBLE_COUNT = 2;
+  const MUST_TIMER_SECONDS = 120;
+
+  // 50-Category Pool (2000–2025 Bollywood Trivia)
+  const CATEGORY_POOL = [
+    { name: "SRK Classics", clues: [
+      { value: 200, clue: "2001 family drama where Shah Rukh Khan plays Rahul Raichand, adopted son of Yashvardhan.", answer: "Kabhi Khushi Kabhie Gham" },
+      { value: 400, clue: "2007 sports film in which SRK coaches the Indian women's national field hockey team.", answer: "Chak De! India" },
+      { value: 600, clue: "2004 film where SRK plays NASA scientist Mohan Bhargava returning to India to find his nanny.", answer: "Swades" },
+      { value: 800, clue: "2010 drama featuring the line 'My name is Khan and I am not a terrorist.'", answer: "My Name Is Khan" },
+      { value: 1000, clue: "2023 Atlee-directed action thriller featuring SRK in a dual role as Vikram Rathore and Azad.", answer: "Jawan" }
+    ]},
+    { name: "2000s Romance", clues: [
+      { value: 200, clue: "2003 New York love story starring SRK, Preity Zinta, and Saif Ali Khan with 'Pretty Woman.'", answer: "Kal Ho Naa Ho" },
+      { value: 400, clue: "2007 Imtiaz Ali rom-com pairing Shahid Kapoor and Kareena Kapoor on a train to Bhatinda.", answer: "Jab We Met" },
+      { value: 600, clue: "2004 cross-border romance spanning 22 years between an Indian pilot and a Pakistani woman.", answer: "Veer-Zaara" },
+      { value: 800, clue: "2001 R. Madhavan debut film featuring the rain-soaked song 'Zara Zara.'", answer: "Rehnaa Hai Terre Dil Mein" },
+      { value: 1000, clue: "2006 Kunal Kohli romantic drama with Aamir Khan as a blind-curer and Kajol as Zooni.", answer: "Fanaa" }
+    ]},
+    { name: "Iconic Villains", clues: [
+      { value: 200, clue: "2012 crime drama where Sanjay Dutt plays the menacing, bald villain Kancha Cheena.", answer: "Agneepath" },
+      { value: 400, clue: "2018 epic period drama featuring Ranveer Singh as Sultan Alauddin Khilji.", answer: "Padmaavat" },
+      { value: 600, clue: "2004 thriller where John Abraham plays the stylish biker gang leader Kabir.", answer: "Dhoom" },
+      { value: 800, clue: "2006 crime thriller in which Vivek Oberoi plays Dolly's husband and Saif Ali Khan plays Langda Tyagi.", answer: "Omkara" },
+      { value: 1000, clue: "2014 action thriller starring Riteish Deshmukh as serial killer Rakesh Mahadkar.", answer: "Ek Villain" }
+    ]},
+    { name: "Aamir Khan Gems", clues: [
+      { value: 200, clue: "2009 comedy-drama where Aamir plays Rancho at the Imperial College of Engineering.", answer: "3 Idiots" },
+      { value: 400, clue: "2001 Oscar-nominated period sports drama set in the village of Champaner.", answer: "Lagaan" },
+      { value: 600, clue: "2007 directorial debut of Aamir Khan about a dyslexic 8-year-old boy named Ishaan.", answer: "Taare Zameen Par" },
+      { value: 800, clue: "2016 biographical sports drama based on wrestler Mahavir Singh Phogat and his daughters.", answer: "Dangal" },
+      { value: 1000, clue: "2006 Rakeysh Omprakash Mehra film blending college friendship with Chandrashekhar Azad's story.", answer: "Rang De Basanti" }
+    ]},
+    { name: "Dance Floor Hits", clues: [
+      { value: 200, clue: "2013 film featuring Deepika Padukone and Ranbir Kapoor dancing to 'Badtameez Dil.'", answer: "Yeh Jawaani Hai Deewani" },
+      { value: 400, clue: "2012 cocktail-themed rom-com featuring the party anthem 'Tumhi Ho Bandhu.'", answer: "Cocktail" },
+      { value: 600, clue: "2019 action film with Hrithik Roshan and Tiger Shroff dancing together in 'Jai Jai Shivshankar.'", answer: "War" },
+      { value: 800, clue: "2014 comedy-heist featuring the upbeat track 'Lovely' and 'India Waale.'", answer: "Happy New Year" },
+      { value: 1000, clue: "2023 Alia-Ranveer family rom-com featuring the viral track 'What Jhumka?'", answer: "Rocky Aur Rani Kii Prem Kahaani" }
+    ]},
+    { name: "Crime & Thrillers", clues: [
+      { value: 200, clue: "2015 suspense drama starring Ajay Devgn as Vijay Salgaonkar protecting his family.", answer: "Drishyam" },
+      { value: 400, clue: "2018 Sriram Raghavan black comedy starring Ayushmann Khurrana as a pianist faking blindness.", answer: "Andhadhun" },
+      { value: 600, clue: "2012 Kolkata-set thriller starring Vidya Balan as pregnant woman Vidya Bagchi.", answer: "Kahaani" },
+      { value: 800, clue: "2012 two-part crime saga by Anurag Kashyap set in the coal mafia town of Dhanbad.", answer: "Gangs of Wasseypur" },
+      { value: 1000, clue: "2019 mystery thriller starring Amitabh Bachchan and Taapsee Pannu directed by Sujoy Ghosh.", answer: "Badla" }
+    ]},
+    { name: "Director's Cut", clues: [
+      { value: 200, clue: "Director behind 'Gully Boy,' 'Zindagi Na Milegi Dobara,' and 'Dil Dhadakne Do.'", answer: "Zoya Akhtar" },
+      { value: 400, clue: "Director of 'Bajirao Mastani,' 'Ram-Leela,' 'Devdas,' and 'Gangubai Kathiawadi.'", answer: "Sanjay Leela Bhansali" },
+      { value: 600, clue: "Director who made 'Munna Bhai M.B.B.S.,' 'PK,' 'Sanju,' and 'Dunki.'", answer: "Rajkumar Hirani" },
+      { value: 800, clue: "Director of 'Rockstar,' 'Highway,' 'Tamasha,' and 'Amar Singh Chamkila.'", answer: "Imtiaz Ali" },
+      { value: 1000, clue: "Director of 'Queen,' 'Super 30,' and 'Shaitaan.'", answer: "Vikas Bahl" }
+    ]},
+    { name: "Comedy Gold", clues: [
+      { value: 200, clue: "2000 cult comedy starring Akshay Kumar, Suniel Shetty, and Paresh Rawal as Baburao.", answer: "Hera Pheri" },
+      { value: 400, clue: "2006 Rohit Shetty comedy about four mischievous friends and a blind couple.", answer: "Golmaal: Fun Unlimited" },
+      { value: 600, clue: "2007 horror-comedy featuring Vidya Balan as Avni and Akshay Kumar as Dr. Aditya.", answer: "Bhool Bhulaiyaa" },
+      { value: 800, clue: "2007 multi-starrer comedy famous for the RDX and Uday Shetty painting scenes.", answer: "Welcome" },
+      { value: 1000, clue: "2013 Delhi-set comedy featuring Choocha, Hunny, Lali, and Bholi Punjaban.", answer: "Fukrey" }
+    ]},
+    { name: "Biopics", clues: [
+      { value: 200, clue: "2013 biopic starring Farhan Akhtar as 'The Flying Sikh.'", answer: "Bhaag Milkha Bhaag" },
+      { value: 400, clue: "2014 sports biopic featuring Priyanka Chopra as the five-time world boxing champion.", answer: "Mary Kom" },
+      { value: 600, clue: "2016 cricket biopic starring Sushant Singh Rajput as India's World Cup-winning captain.", answer: "M.S. Dhoni: The Untold Story" },
+      { value: 800, clue: "2021 war biopic starring Sidharth Malhotra as Captain Vikram Batra.", answer: "Shershaah" },
+      { value: 1000, clue: "2023 biopic starring Vikrant Massey as IPS officer Manoj Kumar Sharma.", answer: "12th Fail" }
+    ]},
+    { name: "Hrithik & Action", clues: [
+      { value: 200, clue: "2000 debut blockbuster starring Hrithik Roshan in a double role as Rohit and Raj.", answer: "Kaho Naa... Pyaar Hai" },
+      { value: 400, clue: "2003 sci-fi film introducing the friendly blue alien Jadoo.", answer: "Koi... Mil Gaya" },
+      { value: 600, clue: "2006 heist sequel where Hrithik plays the master of disguise Aryan.", answer: "Dhoom 2" },
+      { value: 800, clue: "2011 Spain road-trip film featuring Arjun, Kabir, and Imraan.", answer: "Zindagi Na Milegi Dobara" },
+      { value: 1000, clue: "2024 aerial action film pairing Hrithik Roshan with Deepika Padukone.", answer: "Fighter" }
+    ]},
+    { name: "Horror Comedy", clues: [
+      { value: 200, clue: "2018 hit set in Chanderi with the warning 'O Stree Kal Aana.'", answer: "Stree" },
+      { value: 400, clue: "2022 sequel starring Kartik Aaryan as Ruhaan / Rooh Baba.", answer: "Bhool Bhulaiyaa 2" },
+      { value: 600, clue: "2022 creature comedy starring Varun Dhawan as a werewolf in Arunachal Pradesh.", answer: "Bhediya" },
+      { value: 800, clue: "2024 Maddock Supernatural Universe hit about a mischievous Konkan spirit.", answer: "Munjya" },
+      { value: 1000, clue: "2024 blockbuster sequel introducing the headless villain Sarkata.", answer: "Stree 2" }
+    ]},
+    { name: "Iconic Dialogues", clues: [
+      { value: 200, clue: "Movie featuring 'All Izz Well.'", answer: "3 Idiots" },
+      { value: 400, clue: "Movie featuring 'How's the josh?' — 'High sir!'", answer: "Uri: The Surgical Strike" },
+      { value: 600, clue: "Movie featuring 'Picture abhi baaki hai mere dost.'", answer: "Om Shanti Om" },
+      { value: 800, clue: "Movie featuring 'Utha le re baba, utha le.'", answer: "Hera Pheri" },
+      { value: 1000, clue: "Movie featuring 'Apna Time Aayega' from 2019 starring Ranveer Singh.", answer: "Gully Boy" }
+    ]},
+    { name: "A.R. Rahman Hits", clues: [
+      { value: 200, clue: "2008 Oscar-winning album featuring 'Jai Ho.'", answer: "Slumdog Millionaire" },
+      { value: 400, clue: "2011 Ranbir Kapoor musical featuring 'Kun Faya Kun' and 'Nadaan Parinde.'", answer: "Rockstar" },
+      { value: 600, clue: "2007 historical epic featuring 'Khwaja Mere Khwaja.'", answer: "Jodhaa Akbar" },
+      { value: 800, clue: "2015 film featuring 'Agar Tum Saath Ho' sung by Alka Yagnik and Arijit Singh.", answer: "Tamasha" },
+      { value: 1000, clue: "2002 Mani Ratnam film featuring the iconic song 'Saathiya.'", answer: "Saathiya" }
+    ]},
+    { name: "Friendship Squads", clues: [
+      { value: 200, clue: "2001 Farhan Akhtar directorial debut about Akash, Sameer, and Siddharth.", answer: "Dil Chahta Hai" },
+      { value: 400, clue: "2019 Nitesh Tiwari film starring Sushant Singh Rajput and Shraddha Kapoor set in a hostel.", answer: "Chhichhore" },
+      { value: 600, clue: "2014 coming-of-age film starring Kangana Ranaut going on her solo honeymoon to Paris.", answer: "Queen" },
+      { value: 800, clue: "2013 film where three friends open a sports shop in Gujarat.", answer: "Kai Po Che!" },
+      { value: 1000, clue: "2024 Kiran Rao comedy about two brides accidentally swapped on a train.", answer: "Laapataa Ladies" }
+    ]},
+    { name: "Salman Blockbusters", clues: [
+      { value: 200, clue: "2010 action-comedy introducing cop Chulbul Pandey.", answer: "Dabangg" },
+      { value: 400, clue: "2015 emotional drama where Salman escorts a mute girl Munni back to Pakistan.", answer: "Bajrangi Bhaijaan" },
+      { value: 600, clue: "2016 wrestling drama starring Salman Khan and Anushka Sharma.", answer: "Sultan" },
+      { value: 800, clue: "2012 YRF spy thriller introducing RAW agent Avinash Singh Rathore.", answer: "Ek Tha Tiger" },
+      { value: 1000, clue: "2009 action hit featuring the line 'Ek baar jo maine commitment kar di.'", answer: "Wanted" }
+    ]},
+    { name: "Deepika & Ranveer", clues: [
+      { value: 200, clue: "2013 Shakespeare-inspired romantic tragedy set in Gujarat.", answer: "Goliyon Ki Raasleela Ram-Leela" },
+      { value: 400, clue: "2015 historical epic directed by Sanjay Leela Bhansali starring Priyanka Chopra as Kashibai.", answer: "Bajirao Mastani" },
+      { value: 600, clue: "2015 slice-of-life film pairing Deepika Padukone with Amitabh Bachchan and Irrfan Khan.", answer: "Piku" },
+      { value: 800, clue: "2021 sports drama chronicling India's 1983 Cricket World Cup victory.", answer: "83" },
+      { value: 1000, clue: "2013 Rohit Shetty action-comedy where Deepika plays Meenamma.", answer: "Chennai Express" }
+    ]},
+    { name: "Modern Hits 2022–25", clues: [
+      { value: 200, clue: "2023 Siddharth Anand spy thriller marking SRK's comeback with 'Jhoome Jo Pathaan.'", answer: "Pathaan" },
+      { value: 400, clue: "2023 Sandeep Reddy Vanga action drama starring Ranbir Kapoor.", answer: "Animal" },
+      { value: 600, clue: "2022 fantasy adventure starring Ranbir Kapoor and Alia Bhatt featuring 'Kesariya.'", answer: "Brahmāstra" },
+      { value: 800, clue: "2024 biographical drama about a Punjabi singer starring Diljit Dosanjh.", answer: "Amar Singh Chamkila" },
+      { value: 1000, clue: "2025 historical action epic starring Vicky Kaushal as Chhatrapati Sambhaji Maharaj.", answer: "Chhaava" }
+    ]},
+    { name: "Patriotic & War", clues: [
+      { value: 200, clue: "2019 military action film based on the 2016 surgical strikes.", answer: "Uri: The Surgical Strike" },
+      { value: 400, clue: "2018 spy thriller starring Alia Bhatt as an Indian agent married into a Pakistani family.", answer: "Raazi" },
+      { value: 600, clue: "2023 biographical war drama starring Vicky Kaushal as Field Marshal Sam Manekshaw.", answer: "Sam Bahadur" },
+      { value: 800, clue: "2019 Akshay Kumar period war film based on the Battle of Saragarhi.", answer: "Kesari" },
+      { value: 1000, clue: "2021 Shoojit Sircar biopic starring Vicky Kaushal as revolutionary Udham Singh.", answer: "Sardar Udham" }
+    ]},
+    { name: "Playback Singers", clues: [
+      { value: 200, clue: "Voice behind 'Tum Hi Ho,' 'Channa Mereya,' and 'Kesariya.'", answer: "Arijit Singh" },
+      { value: 400, clue: "Female playback star who sang 'Ghoomar,' 'Deewani Mastani,' and 'Sun Raha Hai.'", answer: "Shreya Ghoshal" },
+      { value: 600, clue: "Singer behind 'Kal Ho Naa Ho' title track and 'Abhi Mujh Mein Kahin.'", answer: "Sonu Nigam" },
+      { value: 800, clue: "Singer known for 'Beedi,' 'Sheila Ki Jawani,' and 'Kamli.'", answer: "Sunidhi Chauhan" },
+      { value: 1000, clue: "Late beloved singer behind 'Khuda Jaane,' 'Tu Hi Meri Shab Hai,' and 'Yaaron.'", answer: "KK" }
+    ]},
+    { name: "OTT & Indie Gems", clues: [
+      { value: 200, clue: "2015 Neeraj Ghaywan drama starring Vicky Kaushal set in Varanasi.", answer: "Masaan" },
+      { value: 400, clue: "2013 epistolary romance starring Irrfan Khan and Nimrat Kaur.", answer: "The Lunchbox" },
+      { value: 600, clue: "2018 folk horror masterpiece set in a cursed mansion with Hastar.", answer: "Tumbbad" },
+      { value: 800, clue: "2017 black comedy starring Rajkummar Rao as a government clerk on election duty.", answer: "Newton" },
+      { value: 1000, clue: "2016 social thriller starring Amitabh Bachchan with the phrase 'No means No.'", answer: "Pink" }
+    ]},
+    { name: "Ranbir Kapoor Era", clues: [
+      { value: 200, clue: "2013 coming-of-age romance where Ranbir plays Bunny dreaming of travel.", answer: "Yeh Jawaani Hai Deewani" },
+      { value: 400, clue: "2018 biopic covering Sanjay Dutt's struggles, friendships, and comeback.", answer: "Sanju" },
+      { value: 600, clue: "2016 Karan Johar romance featuring the title track 'Ae Dil Hai Mushkil.'", answer: "Ae Dil Hai Mushkil" },
+      { value: 800, clue: "2012 charm-filled drama starring Ranbir Kapoor as a deaf-mute youngster in Darjeeling.", answer: "Barfi!" },
+      { value: 1000, clue: "2009 workplace comedy where Ranbir plays Harpreet Singh Bedi, a freshly graduated salesman.", answer: "Rocket Singh: Salesman of the Year" }
+    ]},
+    { name: "Alia Bhatt Spotlight", clues: [
+      { value: 200, clue: "2017 rom-com pairing Alia Bhatt and Varun Dhawan in Badrinath.", answer: "Badrinath Ki Dulhania" },
+      { value: 400, clue: "2019 Zoya Akhtar drama where Alia plays Safeena.", answer: "Gully Boy" },
+      { value: 600, clue: "2022 period drama directed by Sanjay Leela Bhansali set in Kamathipura.", answer: "Gangubai Kathiawadi" },
+      { value: 800, clue: "2014 road drama where Alia plays Veera finding freedom after being kidnapped.", answer: "Highway" },
+      { value: 1000, clue: "2016 ensemble drama in which Alia plays an unnamed Bihari migrant worker dreaming of hockey.", answer: "Udta Punjab" }
+    ]},
+    { name: "Courtroom & Legal", clues: [
+      { value: 200, clue: "2017 satire starring Akshay Kumar as lawyer Jagdishwar Mishra.", answer: "Jolly LLB 2" },
+      { value: 400, clue: "2016 courtroom thriller inspired by the Nanavati case starring Akshay Kumar.", answer: "Rustom" },
+      { value: 600, clue: "2013 original courtroom comedy starring Arshad Warsi and Boman Irani.", answer: "Jolly LLB" },
+      { value: 800, clue: "2023 courtroom drama starring Manoj Bajpayee as a fearless defense lawyer.", answer: "Sirf Ek Bandaa Kaafi Hai" },
+      { value: 1000, clue: "2019 legal drama directed by Ajay Bahl starring Akshaye Khanna and Richa Chadha.", answer: "Section 375" }
+    ]},
+    { name: "Wedding Anthems", clues: [
+      { value: 200, clue: "2016 romantic drama featuring the hit wedding track 'Kala Chashma.'", answer: "Baar Baar Dekho" },
+      { value: 400, clue: "2010 wedding-planner rom-com starring Ranveer Singh and Anushka Sharma.", answer: "Band Baaja Baaraat" },
+      { value: 600, clue: "2018 Sonam Kapoor wedding comedy featuring 'Tareefan' and 'Bhangra Ta Sajda.'", answer: "Veere Di Wedding" },
+      { value: 800, clue: "2015 Yash Raj romance where Prem must carry his bride Sandhya in a race.", answer: "Dum Laga Ke Haisha" },
+      { value: 1000, clue: "2012 action-comedy starring Ajay Devgn and Sonakshi Sinha featuring the track 'Po Po.'", answer: "Son of Sardaar" }
+    ]},
+    { name: "Karan Johar Universe", clues: [
+      { value: 200, clue: "2001 family blockbuster set between London and Chandni Chowk.", answer: "Kabhi Khushi Kabhie Gham" },
+      { value: 400, clue: "2012 campus launchpad introducing Sidharth Malhotra, Varun Dhawan, and Alia Bhatt.", answer: "Student of the Year" },
+      { value: 600, clue: "2023 multigenerational romance starring Alia Bhatt and Ranveer Singh.", answer: "Rocky Aur Rani Kii Prem Kahaani" },
+      { value: 800, clue: "2006 musical drama exploring infidelity with the title track 'Kabhi Alvida Naa Kehna.'", answer: "Kabhi Alvida Naa Kehna" },
+      { value: 1000, clue: "2019 period drama set during the 1940s pre-Partition era featuring the title track sung by Arijit Singh.", answer: "Kalank" }
+    ]},
+    { name: "Sports Underdogs", clues: [
+      { value: 200, clue: "2016 wrestling drama starring Salman Khan as Sultan Ali Khan.", answer: "Sultan" },
+      { value: 400, clue: "2018 hockey biopic on Sandeep Singh starring Diljit Dosanjh.", answer: "Soorma" },
+      { value: 600, clue: "2019 historical sports drama starring Akshay Kumar inspired by India's 1948 Olympic hockey gold.", answer: "Gold" },
+      { value: 800, clue: "2022 sports drama starring Abhishek Bachchan as a coach mentoring a one-armed bowler.", answer: "Ghoomer" },
+      { value: 1000, clue: "2017 Anurag Kashyap sports drama about boxer Shravan Kumar Singh in Bareilly.", answer: "Mukkabaaz" }
+    ]},
+    { name: "Small-Town India", clues: [
+      { value: 200, clue: "2017 Bareilly-set rom-com starring Ayushmann Khurrana and Kriti Sanon.", answer: "Bareilly Ki Barfi" },
+      { value: 400, clue: "2019 comedy starring Akshay Kumar, Kareena Kapoor, Diljit Dosanjh, and Kiara Advani about a fertility mix-up.", answer: "Good Newwz" },
+      { value: 600, clue: "2021 Madhya Pradesh drama starring Kriti Sanon as a surrogate mother.", answer: "Mimi" },
+      { value: 800, clue: "2018 quirky comedy starring Ayushmann Khurrana as a newlywed tackling erectile dysfunction.", answer: "Shubh Mangal Saavdhan" },
+      { value: 1000, clue: "2011 cult romance starring R. Madhavan and Kangana Ranaut set largely in Kanpur.", answer: "Tanu Weds Manu" }
+    ]},
+    { name: "Spy & Action Franchises", clues: [
+      { value: 200, clue: "2023 comeback spy thriller starring SRK as a RAW operative.", answer: "Pathaan" },
+      { value: 400, clue: "2017 sequel reuniting Tiger and Zoya on a rescue mission in Iraq.", answer: "Tiger Zinda Hai" },
+      { value: 600, clue: "2013 heist entry starring Aamir Khan in a double role as Sahir and Samar.", answer: "Dhoom 3" },
+      { value: 800, clue: "2023 spy sequel pitting Salman Khan's Tiger against Atish Rehman.", answer: "Tiger 3" },
+      { value: 1000, clue: "2015 Neeraj Pandey thriller starring Akshay Kumar as Ajay Singh Rajput leading a counter-terrorism unit.", answer: "Baby" }
+    ]},
+    { name: "Vidya Balan Vault", clues: [
+      { value: 200, clue: "2011 biopic inspired by Silk Smitha featuring 'Ooh La La.'", answer: "The Dirty Picture" },
+      { value: 400, clue: "2019 space drama about ISRO's Mars Orbiter Mission.", answer: "Mission Mangal" },
+      { value: 600, clue: "2017 slice-of-life comedy starring Vidya Balan as a late-night radio jockey.", answer: "Tumhari Sulu" },
+      { value: 800, clue: "2020 biographical drama about human computer Shakuntala Devi.", answer: "Shakuntala Devi" },
+      { value: 1000, clue: "2014 detective comedy starring Vidya Balan as an aspiring sleuth in Hyderabad.", answer: "Bobby Jasoos" }
+    ]},
+    { name: "Akshay Kumar Mix", clues: [
+      { value: 200, clue: "2017 social drama tackling open defecation.", answer: "Toilet: Ek Prem Katha" },
+      { value: 400, clue: "2018 biopic about menstrual hygiene innovator Arunachalam Muruganantham.", answer: "Pad Man" },
+      { value: 600, clue: "2015 thriller based on the 1990 evacuation of Indians from Kuwait.", answer: "Airlift" },
+      { value: 800, clue: "2013 con-heist drama directed by Neeraj Pandey.", answer: "Special 26" },
+      { value: 1000, clue: "2005 Priyadarshan comedy starring Akshay Kumar and John Abraham as rival photographers.", answer: "Garam Masala" }
+    ]},
+    { name: "Period & Royal Epics", clues: [
+      { value: 200, clue: "2008 Ashutosh Gowariker romance between Akbar and Jodhaa.", answer: "Jodhaa Akbar" },
+      { value: 400, clue: "2015 Maratha Peshwa romance directed by Sanjay Leela Bhansali.", answer: "Bajirao Mastani" },
+      { value: 600, clue: "2018 Chittorgarh epic starring Deepika Padukone and Shahid Kapoor.", answer: "Padmaavat" },
+      { value: 800, clue: "2020 historical action film starring Ajay Devgn as Tanaji Malusare.", answer: "Tanhaji" },
+      { value: 1000, clue: "2016 period adventure set in the Indus Valley Civilization starring Hrithik Roshan.", answer: "Mohenjo Daro" }
+    ]},
+    { name: "Romantic Comedies", clues: [
+      { value: 200, clue: "2004 Saif-Rani rom-com structured across nine years of chance meetings.", answer: "Hum Tum" },
+      { value: 400, clue: "2005 Abhishek-Rani comedy about two small-town con artists.", answer: "Bunty Aur Babli" },
+      { value: 600, clue: "2018 family comedy starring Ayushmann Khurrana and Sanya Malhotra.", answer: "Badhaai Ho" },
+      { value: 800, clue: "2015 sequel introducing Datto, the Haryanvi triple-jump athlete.", answer: "Tanu Weds Manu Returns" },
+      { value: 1000, clue: "2010 Imran Khan and Sonam Kapoor rom-com poking fun at Bollywood clichés.", answer: "I Hate Luv Storys" }
+    ]},
+    { name: "Music Composers", clues: [
+      { value: 200, clue: "Composer behind 'Tum Se Hi,' 'Ilahi,' and 'Kesariya.'", answer: "Pritam" },
+      { value: 400, clue: "Trio behind 'Dil Chahta Hai,' '3 Idiots,' and 'Zindagi Na Milegi Dobara.'", answer: "Shankar–Ehsaan–Loy" },
+      { value: 600, clue: "Duo behind 'Pehli Nazar Mein,' 'Balam Pichkari,' and 'Ghungroo.'", answer: "Vishal–Shekhar" },
+      { value: 800, clue: "Duo behind 'Sairat' and Hindi hits like 'Chikni Chameli' and 'Abhi Mujh Mein Kahin.'", answer: "Ajay–Atul" },
+      { value: 1000, clue: "Composer behind the atmospheric background scores of 'Kabir Singh' and 'Animal.'", answer: "Harshavardhan Rameshwar" }
+    ]},
+    { name: "Sci-Fi, Fantasy & Myth", clues: [
+      { value: 200, clue: "2003 alien-friendship film featuring Jadoo.", answer: "Koi... Mil Gaya" },
+      { value: 400, clue: "2006 superhero debut starring Hrithik Roshan as Krishna Mehra.", answer: "Krrish" },
+      { value: 600, clue: "2011 sci-fi spectacle starring Shah Rukh Khan as G.One.", answer: "Ra.One" },
+      { value: 800, clue: "2022 Astraverse fantasy starring Ranbir Kapoor and Alia Bhatt.", answer: "Brahmāstra" },
+      { value: 1000, clue: "2013 superhero sequel introducing Vivek Oberoi as the villain Kaal.", answer: "Krrish 3" }
+    ]},
+    { name: "Ensemble Dramas", clues: [
+      { value: 200, clue: "2015 family-on-a-cruise comedy-drama directed by Zoya Akhtar.", answer: "Dil Dhadakne Do" },
+      { value: 400, clue: "2016 Coonoor family drama starring Rishi Kapoor as Dadu.", answer: "Kapoor & Sons" },
+      { value: 600, clue: "2008 band-reunion musical drama starring Farhan Akhtar and Arjun Rampal.", answer: "Rock On!!" },
+      { value: 800, clue: "2020 Anurag Basu dark-comedy anthology of four interconnected stories.", answer: "Ludo" },
+      { value: 1000, clue: "2007 Anurag Basu anthology exploring modern relationships in Mumbai.", answer: "Life in a... Metro" }
+    ]},
+    { name: "Priyanka Chopra Vault", clues: [
+      { value: 200, clue: "2008 drama starring Priyanka Chopra as aspiring model Meghna Mathur.", answer: "Fashion" },
+      { value: 400, clue: "2012 romance starring Priyanka Chopra as Jhilmil.", answer: "Barfi!" },
+      { value: 600, clue: "2019 biographical drama starring Priyanka Chopra and Farhan Akhtar.", answer: "The Sky Is Pink" },
+      { value: 800, clue: "2009 Vishal Bhardwaj caper pairing Priyanka Chopra with Shahid Kapoor in a double role.", answer: "Kaminey" },
+      { value: 1000, clue: "2011 dark thriller where Priyanka plays Susanna Anna-Marie Johannes.", answer: "7 Khoon Maaf" }
+    ]},
+    { name: "Nawazuddin & Irrfan", clues: [
+      { value: 200, clue: "2015 slice-of-life drama pairing Irrfan Khan and Deepika Padukone.", answer: "Piku" },
+      { value: 400, clue: "2017 comedy-drama starring Irrfan Khan as a Delhi boutique owner chasing school admission.", answer: "Hindi Medium" },
+      { value: 600, clue: "2020 drama starring Irrfan Khan as a father supporting his daughter's London dream.", answer: "Angrezi Medium" },
+      { value: 800, clue: "2017 black comedy starring Nawazuddin Siddiqui as an unlikely golf player.", answer: "Freaky Ali" },
+      { value: 1000, clue: "2016 neo-noir thriller starring Nawazuddin Siddiqui as serial killer Ramanna.", answer: "Raman Raghav 2.0" }
+    ]},
+    { name: "Campus & Youth", clues: [
+      { value: 200, clue: "2004 army-college action-comedy starring Shah Rukh Khan as Major Ram.", answer: "Main Hoon Na" },
+      { value: 400, clue: "2011 rom-com starring Imran Khan and Katrina Kaif about finding a brother's bride.", answer: "Mere Brother Ki Dulhan" },
+      { value: 600, clue: "2008 campus rom-com starring Imran Khan as Jai and Genelia D'Souza as Aditi.", answer: "Jaane Tu... Ya Jaane Na" },
+      { value: 800, clue: "2009 coming-of-age drama starring Ranbir Kapoor as Sid moving in with Aisha.", answer: "Wake Up Sid" },
+      { value: 1000, clue: "2010 coming-of-age drama starring Rajat Barmecha as a teenager escaping his strict father.", answer: "Udaan" }
+    ]},
+    { name: "Heists & Cons", clues: [
+      { value: 200, clue: "2006 stylish heist sequel starring Hrithik Roshan as Aryan.", answer: "Dhoom 2" },
+      { value: 400, clue: "2024 airline-gold-heist comedy starring Tabu, Kareena Kapoor, and Kriti Sanon.", answer: "Crew" },
+      { value: 600, clue: "2002 bank-heist thriller starring Amitabh Bachchan as a vengeful manager hiring three blind men.", answer: "Aankhen" },
+      { value: 800, clue: "2005 heist comedy starring Abhishek Bachchan and Saif Ali Khan as rival conmen.", answer: "Bluffmaster!" },
+      { value: 1000, clue: "2008 Abhay Deol caper inspired by real-life super-thief Devinder Singh.", answer: "Oye Lucky! Lucky Oye!" }
+    ]},
+    { name: "Iconic Duos", clues: [
+      { value: 200, clue: "Munna Bhai's loyal sidekick played by Arshad Warsi.", answer: "Circuit" },
+      { value: 400, clue: "Rancho's two closest college friends in '3 Idiots.'", answer: "Farhan and Raju" },
+      { value: 600, clue: "Shyam, Babu Rao, and this third lead in 'Hera Pheri.'", answer: "Raju" },
+      { value: 800, clue: "The two friends from 'Dil Chahta Hai' who eventually join Akash in Goa.", answer: "Sameer and Siddharth" },
+      { value: 1000, clue: "The two brides swapped on a train in 'Laapataa Ladies': Phool and this character.", answer: "Jaya" }
+    ]},
+    { name: "Festival & Item Tracks", clues: [
+      { value: 200, clue: "2010 Salman Khan hit featuring 'Munni Badnaam Hui.'", answer: "Dabangg" },
+      { value: 400, clue: "2012 film featuring 'Chikni Chameli.'", answer: "Agneepath" },
+      { value: 600, clue: "2013 Sanjay Leela Bhansali film featuring 'Nagada Sang Dhol.'", answer: "Goliyon Ki Raasleela Ram-Leela" },
+      { value: 800, clue: "2015 historical epic featuring 'Pinga' and 'Deewani Mastani.'", answer: "Bajirao Mastani" },
+      { value: 1000, clue: "2010 comedy-heist film starring Akshay Kumar and Katrina Kaif featuring 'Sheila Ki Jawani.'", answer: "Tees Maar Khan" }
+    ]},
+    { name: "Debuts That Roared", clues: [
+      { value: 200, clue: "2000 romantic thriller launching Hrithik Roshan and Ameesha Patel.", answer: "Kaho Naa... Pyaar Hai" },
+      { value: 400, clue: "2007 reincarnation drama launching Deepika Padukone in Hindi cinema.", answer: "Om Shanti Om" },
+      { value: 600, clue: "2012 comedy launching Ayushmann Khurrana on sperm donation.", answer: "Vicky Donor" },
+      { value: 800, clue: "2014 action-romance launching Tiger Shroff.", answer: "Heropanti" },
+      { value: 1000, clue: "2011 comedy launching Kartik Aaryan and Nushrratt Bharuccha.", answer: "Pyaar Ka Punchnama" }
+    ]},
+    { name: "Mystery & Whodunits", clues: [
+      { value: 200, clue: "2022 sequel continuing Vijay Salgaonkar's legal fight.", answer: "Drishyam 2" },
+      { value: 400, clue: "2017 murder mystery starring Sidharth Malhotra and Sonakshi Sinha remade from a 1969 film.", answer: "Ittefaq" },
+      { value: 600, clue: "2012 thriller starring Aamir Khan as Inspector Surjan Singh Shekhawat.", answer: "Talaash" },
+      { value: 800, clue: "2016 thriller starring John Abraham as a cop chasing a hooded vigilante in Goa.", answer: "Rocky Handsome" },
+      { value: 1000, clue: "2008 dark psychological thriller starring Rajeev Khandelwal as a man trapped by a mysterious caller.", answer: "Aamir" }
+    ]},
+    { name: "Taglines & Catchphrases", clues: [
+      { value: 200, clue: "Film famous for 'Don't underestimate the power of a common man.'", answer: "Chennai Express" },
+      { value: 400, clue: "Film famous for 'Bade bade deshon mein aisi chhoti chhoti baatein hoti rehti hain.'", answer: "Dilwale Dulhania Le Jayenge" },
+      { value: 600, clue: "2003 film famous for 'Tension lene ka nahi, sirf dene ka.'", answer: "Munna Bhai M.B.B.S." },
+      { value: 800, clue: "2012 film famous for 'Beta, tumse na ho payega.'", answer: "Gangs of Wasseypur" },
+      { value: 1000, clue: "2018 film famous for 'O Stree, Kal Aana.'", answer: "Stree" }
+    ]},
+    { name: "South-to-Hindi Crossovers", clues: [
+      { value: 200, clue: "2008 Aamir Khan thriller remade from the Tamil hit of the same name.", answer: "Ghajini" },
+      { value: 400, clue: "2019 Shahid Kapoor romance remade from 'Arjun Reddy.'", answer: "Kabir Singh" },
+      { value: 600, clue: "2011 action hit starring Ajay Devgn remade from a Suriya Tamil blockbuster.", answer: "Singham" },
+      { value: 800, clue: "2012 comedy-action film starring Akshay Kumar remade from 'Vikramarkudu.'", answer: "Rowdy Rathore" },
+      { value: 1000, clue: "2023 action thriller starring Ajay Devgn remade from the Tamil film 'Kaithi.'", answer: "Bholaa" }
+    ]},
+    { name: "Awards & Oscar Contenders", clues: [
+      { value: 200, clue: "2023 Oscar-winning short documentary about an elephant couple in Mudumalai.", answer: "The Elephant Whisperers" },
+      { value: 400, clue: "2019 India Oscar entry starring Ranveer Singh as a street rapper.", answer: "Gully Boy" },
+      { value: 600, clue: "2024 Kiran Rao comedy selected as India's official Oscar entry.", answer: "Laapataa Ladies" },
+      { value: 800, clue: "2006 drama selected as India's official Oscar entry starring Aamir Khan.", answer: "Rang De Basanti" },
+      { value: 1000, clue: "2005 India Oscar entry directed by Amol Palekar starring Shah Rukh Khan and Rani Mukerji.", answer: "Paheli" }
+    ]},
+    { name: "Travel & Road Trips", clues: [
+      { value: 200, clue: "2015 Corsica road-trip drama starring Ranbir Kapoor and Deepika Padukone.", answer: "Tamasha" },
+      { value: 400, clue: "2015 road-trip comedy starring Amitabh Bachchan, Deepika, and Irrfan heading to Kolkata.", answer: "Piku" },
+      { value: 600, clue: "2017 road-trip rom-com starring Irrfan Khan and Parvathy.", answer: "Qarib Qarib Singlle" },
+      { value: 800, clue: "2018 buddy road-trip comedy starring Irrfan Khan, Dulquer Salmaan, and Mithila Palkar.", answer: "Karwaan" },
+      { value: 1000, clue: "2010 indie road-trip drama starring Abhay Deol driving a touring cinema truck across Rajasthan.", answer: "Road, Movie" }
+    ]},
+    { name: "Family Sagas", clues: [
+      { value: 200, clue: "2003 emotional drama starring Amitabh Bachchan and Hema Malini separated by their sons.", answer: "Baghban" },
+      { value: 400, clue: "2006 Sooraj Barjatya wedding-family drama starring Shahid Kapoor and Amrita Rao.", answer: "Vivah" },
+      { value: 600, clue: "2005 family drama starring Amitabh Bachchan and Akshay Kumar as father and spoiled son.", answer: "Waqt: The Race Against Time" },
+      { value: 800, clue: "2022 family drama starring Varun Dhawan, Kiara Advani, Anil Kapoor, and Neetu Kapoor.", answer: "JugJugg Jeeyo" },
+      { value: 1000, clue: "2010 family drama starring Kajol, Kareena Kapoor, and Arjun Rampal adapted from 'Stepmom.'", answer: "We Are Family" }
+    ]},
+    { name: "Rain & Monsoon Moments", clues: [
+      { value: 200, clue: "2013 musical romance featuring 'Tum Hi Ho' in the rain.", answer: "Aashiqui 2" },
+      { value: 400, clue: "2016 romance featuring 'Baarish' in Mumbai starring Arjun Kapoor and Shraddha Kapoor.", answer: "Half Girlfriend" },
+      { value: 600, clue: "2007 Mani Ratnam biographical drama featuring the iconic rain song 'Barso Re.'", answer: "Guru" },
+      { value: 800, clue: "2002 romantic drama featuring 'Hum Dum Soniyo Re' and a memorable rain scene.", answer: "Saathiya" },
+      { value: 1000, clue: "2004 Rituparno Ghosh chamber drama set over a single rainy afternoon with Ajay Devgn and Aishwarya Rai.", answer: "Raincoat" }
+    ]},
+    { name: "Finales & Twist Endings", clues: [
+      { value: 200, clue: "2006 romantic thriller with a major double-identity twist in Kashmir.", answer: "Fanaa" },
+      { value: 400, clue: "2008 thriller starring Naseeruddin Shah as a mysterious caller on a Mumbai rooftop.", answer: "A Wednesday!" },
+      { value: 600, clue: "2007 neo-noir heist thriller marking Neil Nitin Mukesh's debut.", answer: "Johnny Gaddaar" },
+      { value: 800, clue: "2014 dark thriller starring Riteish Deshmukh as a mild-mannered man with a sinister secret.", answer: "Ek Villain" },
+      { value: 1000, clue: "2009 psychological thriller starring Saif Ali Khan and Kareena Kapoor set in New York.", answer: "Kurbaan" }
+    ]}
+  ];
+
+  // 10-Clue Final Jeopardy Pool
+  const FINAL_JEOPARDY_POOL = [
+    { category: "Cinematic Firsts", clue: "In 2013, this Ritesh Batra debut film became the first Indian movie to win the Critics Week Viewers Choice Award at Cannes.", answer: "The Lunchbox" },
+    { category: "Behind the Camera", clue: "Before directing 'Tumbbad,' Rahi Anil Barve spent years developing the script based on a short story by this Marathi writer.", answer: "Narayan Dharap" },
+    { category: "Soundtrack Trivia", clue: "A.R. Rahman originally composed the tune of 'Chaiyya Chaiyya' as a tribute to this Sufi poet's Punjabi folk song 'Thaiyya Thaiyya.'", answer: "Bulleh Shah" },
+    { category: "National Awards", clue: "This 2014 Vikas Bahl film won the National Film Award for Best Hindi Film, with Kangana Ranaut winning Best Actress.", answer: "Queen" },
+    { category: "Production Lore", clue: "During the shooting of 'Lagaan' (2001), this veteran actor and narrator lent his baritone voice to open and close the film.", answer: "Amitabh Bachchan" },
+    { category: "Uncredited Cameos", clue: "In Zoya Akhtar's 'Luck by Chance' (2009), this Bollywood superstar plays himself delivering a memorable monologue about staying humble while starring in a movie opposite Konkona Sen Sharma.", answer: "Shah Rukh Khan" },
+    { category: "Literary Adaptations", clue: "Vishal Bhardwaj's acclaimed 2003–2014 Shakespeare trilogy consists of 'Maqbool' (Macbeth), 'Omkara' (Othello), and this 2014 adaptation of Hamlet.", answer: "Haider" },
+    { category: "Real-Life Inspirations", clue: "The 2018 thriller 'Raazi' is adapted from Harinder Sikka's novel 'Calling Sehmat,' inspired by a real Kashmiri woman who married into a Pakistani military family before this war.", answer: "1971 Indo-Pakistani War" },
+    { category: "Record-Breaking Runs", clue: "Directed by Aditya Chopra, 'Dilwale Dulhania Le Jayenge' ran continuously for over 1,000 weeks at this iconic single-screen theatre in Mumbai.", answer: "Maratha Mandir" },
+    { category: "Box Office Milestones", clue: "Before 'Dangal' took the global crown, this 2014 Rajkumar Hirani satire starring Aamir Khan was the first Indian film to cross ₹700 crore worldwide.", answer: "PK" }
+  ];
+
+  // --- Web Audio API SFX ---
+  let soundEnabled = true;
+  let audioCtx = null;
+  function playTone(freq, dur = 0.12, type = "sine", vol = 0.08) {
+    if (!soundEnabled) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  // --- Toast ---
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    const tm = document.getElementById("toast-msg");
+    if (!t || !tm) return;
+    tm.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(t._to);
+    t._to = setTimeout(() => t.classList.add("hidden"), 2400);
+  }
+
+  // --- LocalStorage Helpers ---
+  function loadUsed() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+  }
+  function saveUsed(arr) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch {}
+  }
+  function loadUsedFJ() {
+    try { return JSON.parse(localStorage.getItem(FJ_STORAGE_KEY) || "[]"); } catch { return []; }
+  }
+  function saveUsedFJ(arr) {
+    try { localStorage.setItem(FJ_STORAGE_KEY, JSON.stringify(arr)); } catch {}
+  }
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // --- Confetti ---
+  function launchConfetti() {
+    const canvas = document.getElementById("confetti-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#fde047", "#38bdf8", "#818cf8", "#f472b6", "#34d399"];
+    const pieces = Array.from({ length: 120 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: 6 + Math.random() * 6,
+      h: 8 + Math.random() * 6,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      s: 2 + Math.random() * 4,
+      r: Math.random() * Math.PI * 2
+    }));
+    let frames = 0;
+    (function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.y += p.s;
+        p.r += 0.08;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (++frames < 180) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    })();
+  }
+
+  // --- Game State ---
+  let teamCount = 2;
+  let teams = [];
+  let activeTeamIdx = 0;
+  let boardCategories = [];
+  let usedTiles = new Set();
+  let dailyDoubles = new Set();
+  let currentTile = null;
+  let currentWager = 0;
+  let clueTimer = null, clueTime = MUST_TIMER_SECONDS;
+  let fjTimer = null, fjTime = MUST_TIMER_SECONDS;
+  let currentFJ = null;
+  let fjWagers = [];
+
+  // --- DOM Lookups ---
+  const setupScreen = document.getElementById("setup-screen");
+  const gameShell = document.getElementById("game-shell");
+  const teamInputsEl = document.getElementById("setup-team-inputs");
+  const countButtons = document.querySelectorAll(".team-count-btn");
+  const startGameBtn = document.getElementById("start-game-btn");
+  const resetHistoryBtn = document.getElementById("reset-history-btn");
+  const freshCountEl = document.getElementById("fresh-count");
+  const totalThemeCountEl = document.getElementById("total-theme-count");
+  const scoreboardEl = document.getElementById("scoreboard");
+  const boardEl = document.getElementById("game-board");
+  const remainingCountEl = document.getElementById("remaining-count");
+  const clueModal = document.getElementById("clue-modal");
+  const ddPanel = document.getElementById("daily-double-panel");
+  const cluePanel = document.getElementById("clue-content-panel");
+  const fjModal = document.getElementById("fj-modal");
+  const resetModal = document.getElementById("reset-modal");
+
+  function updateHistoryUI() {
+    const used = loadUsed();
+    if (freshCountEl) freshCountEl.textContent = Math.max(0, CATEGORY_POOL.length - used.length);
+    if (totalThemeCountEl) totalThemeCountEl.textContent = CATEGORY_POOL.length;
+  }
+
+  function renderSetupInputs() {
+    countButtons.forEach(btn => {
+      const active = Number(btn.dataset.teamCount) === teamCount;
+      btn.className = "team-count-btn px-4 py-1.5 rounded-xl font-bold text-sm cursor-pointer transition " +
+        (active ? "bg-cyan-400 text-slate-950 shadow-lg" : "text-slate-200 hover:bg-white/10");
+    });
+    const existing = Array.from(teamInputsEl.querySelectorAll("input")).map(i => i.value);
+    teamInputsEl.innerHTML = Array.from({ length: teamCount }, (_, i) => {
+      const val = existing[i] || `Team ${i + 1}`;
+      return `<input type="text" value="${val.replace(/"/g, "&quot;")}" placeholder="Team ${i + 1}" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-cyan-300/35 text-white font-semibold text-sm focus:outline-none focus:border-amber-300" />`;
+    }).join("");
+    updateHistoryUI();
+  }
+
+  countButtons.forEach(btn => btn.addEventListener("click", () => {
+    teamCount = Number(btn.dataset.teamCount);
+    playTone(520, 0.06);
+    renderSetupInputs();
+  }));
+
+  resetHistoryBtn.addEventListener("click", () => {
+    saveUsed([]);
+    saveUsedFJ([]);
+    updateHistoryUI();
+    showToast("Category & Final Jeopardy history cleared!");
+  });
+
+  function pickCategories() {
+    let used = loadUsed();
+    let available = CATEGORY_POOL.filter(c => !used.includes(c.name));
+    if (available.length < 5) {
+      used = [];
+      available = [...CATEGORY_POOL];
+    }
+    const chosen = shuffle(available).slice(0, 5);
+    saveUsed([...used, ...chosen.map(c => c.name)]);
+    return chosen;
+  }
+
+  function assignDailyDoubles() {
+    const keys = [];
+    for (let c = 0; c < 5; c++) for (let r = 1; r < 5; r++) keys.push(`${c}-${r}`);
+    dailyDoubles = new Set(shuffle(keys).slice(0, DAILY_DOUBLE_COUNT));
+  }
+
+  function formatMoney(n) {
+    return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString();
+  }
+
+  function renderScoreboard() {
+    scoreboardEl.style.gridTemplateColumns = `repeat(${Math.min(teams.length, 4)}, minmax(0, 1fr))`;
+    scoreboardEl.innerHTML = teams.map((t, i) => `
+      <div data-active-idx="${i}" class="glass-panel rounded-2xl px-2.5 sm:px-3 py-2 flex items-center justify-between gap-2 cursor-pointer transition ${i === activeTeamIdx ? "player-active" : "border-white/15"}">
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-cyan-200 truncate">${t.name}</p>
+          <p class="font-display text-base sm:text-2xl font-black ${t.score < 0 ? "text-rose-300" : "text-amber-300"} leading-tight">${formatMoney(t.score)}</p>
+        </div>
+        <div class="flex flex-col gap-1 shrink-0">
+          <button type="button" data-adj="${i}:200" class="px-1.5 sm:px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-200 text-[10px] font-bold cursor-pointer">+200</button>
+          <button type="button" data-adj="${i}:-200" class="px-1.5 sm:px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-[10px] font-bold cursor-pointer">-200</button>
+        </div>
+      </div>
+    `).join("");
+
+    scoreboardEl.querySelectorAll("[data-active-idx]").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-adj]")) return;
+        activeTeamIdx = Number(card.dataset.activeIdx);
+        renderScoreboard();
+      });
+    });
+    scoreboardEl.querySelectorAll("[data-adj]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const [idx, delta] = btn.dataset.adj.split(":").map(Number);
+        teams[idx].score += delta;
+        renderScoreboard();
+      });
+    });
+  }
+
+  function renderBoard() {
+    let html = boardCategories.map(cat => `
+      <div class="category-tile rounded-xl p-1.5 sm:p-2 flex items-center justify-center text-center min-h-[54px] sm:min-h-[60px]">
+        <span class="font-display text-[11px] sm:text-sm font-black uppercase tracking-wide text-cyan-100 leading-tight">${cat.name}</span>
+      </div>
+    `).join("");
+
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const key = `${c}-${r}`;
+        const disabled = usedTiles.has(key);
+        html += `<button type="button" data-tile="${key}" ${disabled ? "disabled" : ""} class="jeopardy-tile rounded-xl flex items-center justify-center min-h-[54px] sm:min-h-[64px] cursor-pointer">
+          <span class="font-display text-lg sm:text-3xl font-black text-amber-300">${disabled ? "" : "$" + VALUES[r]}</span>
+        </button>`;
+      }
+    }
+    boardEl.innerHTML = html;
+    remainingCountEl.textContent = 25 - usedTiles.size;
+
+    boardEl.querySelectorAll("[data-tile]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [c, r] = btn.dataset.tile.split("-").map(Number);
+        openClue(c, r);
+      });
+    });
+  }
+
+  // --- Mandatory 120s Clue Timer (Reveal ALWAYS Unlocked) ---
+  function stopClueTimer() {
+    clearInterval(clueTimer);
+    clueTimer = null;
+  }
+
+  function updateClueTimerUI() {
+    const disp = document.getElementById("clue-timer-display");
+    disp.textContent = Math.max(0, clueTime);
+    if (clueTime <= 15 && clueTime > 0) {
+      disp.classList.remove("text-amber-300", "text-rose-500");
+      disp.classList.add("text-rose-400", "animate-pulse");
+    } else if (clueTime <= 0) {
+      disp.classList.remove("text-amber-300", "text-rose-400", "animate-pulse");
+      disp.classList.add("text-rose-500");
+    } else {
+      disp.classList.remove("text-rose-400", "text-rose-500", "animate-pulse");
+      disp.classList.add("text-amber-300");
+    }
+  }
+
+  function resetClueTimer() {
+    stopClueTimer();
+    clueTime = MUST_TIMER_SECONDS;
+    updateClueTimerUI();
+  }
+
+  function startClueMustTimer() {
+    resetClueTimer();
+    clueTimer = setInterval(() => {
+      clueTime--;
+      updateClueTimerUI();
+      if (clueTime <= 0) {
+        stopClueTimer();
+        playTone(180, 0.4, "sawtooth", 0.1);
+        showToast("Time's up!");
+        revealClueAnswer();
+      }
+    }, 1000);
+  }
+
+  function openClue(c, r) {
+    const key = `${c}-${r}`;
+    if (usedTiles.has(key)) return;
+    const cat = boardCategories[c];
+    const item = cat.clues[r];
+    currentTile = { c, r, key, cat: cat.name, ...item, isDD: dailyDoubles.has(key) };
+    currentWager = item.value;
+
+    document.getElementById("modal-category").textContent = cat.name;
+    document.getElementById("modal-value").textContent = currentTile.isDD ? "DAILY DOUBLE" : `$${item.value}`;
+    document.getElementById("modal-clue-text").textContent = item.clue;
+    document.getElementById("modal-answer-text").textContent = item.answer;
+    document.getElementById("modal-answer-box").classList.add("hidden");
+    document.getElementById("scoring-panel").classList.add("hidden");
+    document.getElementById("scoring-panel").classList.remove("flex");
+    document.getElementById("reveal-answer-btn").classList.remove("hidden");
+    resetClueTimer();
+
+    if (currentTile.isDD) {
+      playTone(440, 0.15);
+      setTimeout(() => playTone(660, 0.25), 140);
+      const maxW = Math.max(1000, teams[activeTeamIdx].score);
+      document.getElementById("dd-player-name").textContent = teams[activeTeamIdx].name;
+      document.getElementById("dd-max-wager").textContent = formatMoney(maxW);
+      const inp = document.getElementById("dd-wager-input");
+      inp.max = maxW;
+      inp.value = Math.min(maxW, item.value);
+      document.getElementById("dd-error").classList.add("hidden");
+      ddPanel.classList.remove("hidden");
+      ddPanel.classList.add("flex");
+      cluePanel.classList.add("hidden");
+      cluePanel.classList.remove("flex");
+    } else {
+      playTone(580, 0.08);
+      ddPanel.classList.add("hidden");
+      ddPanel.classList.remove("flex");
+      cluePanel.classList.remove("hidden");
+      cluePanel.classList.add("flex");
+      startClueMustTimer();
+    }
+
+    clueModal.classList.remove("hidden");
+    clueModal.classList.add("flex");
+  }
+
+  document.getElementById("dd-submit-wager-btn").addEventListener("click", () => {
+    const maxW = Math.max(1000, teams[activeTeamIdx].score);
+    const val = Number(document.getElementById("dd-wager-input").value);
+    const err = document.getElementById("dd-error");
+    if (!val || val < 5 || val > maxW) {
+      err.textContent = `Enter a wager between $5 and ${formatMoney(maxW)}.`;
+      err.classList.remove("hidden");
+      return;
+    }
+    currentWager = val;
+    document.getElementById("modal-value").textContent = `WAGER: ${formatMoney(currentWager)}`;
+    ddPanel.classList.add("hidden");
+    ddPanel.classList.remove("flex");
+    cluePanel.classList.remove("hidden");
+    cluePanel.classList.add("flex");
+    startClueMustTimer();
+  });
+
+  function revealClueAnswer() {
+    stopClueTimer();
+    playTone(740, 0.14);
+    document.getElementById("modal-answer-box").classList.remove("hidden");
+    document.getElementById("reveal-answer-btn").classList.add("hidden");
+
+    const sb = document.getElementById("scoring-buttons");
+    const activeTeam = teams[activeTeamIdx];
+    sb.innerHTML = `
+      <div class="w-full max-w-md flex flex-col sm:flex-row items-center justify-between gap-3 bg-black/35 border-2 border-amber-300/50 rounded-2xl px-4 py-3">
+        <div class="text-center sm:text-left min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Current Turn</p>
+          <span class="font-display font-black text-lg text-white truncate block">${activeTeam.name}</span>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" data-score="${activeTeamIdx}:1" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-black cursor-pointer">✓ +${formatMoney(currentWager)}</button>
+          <button type="button" data-score="${activeTeamIdx}:-1" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-black cursor-pointer">✗ -${formatMoney(currentWager)}</button>
+        </div>
+      </div>
+    `;
+    sb.querySelectorAll("[data-score]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [idx, sign] = btn.dataset.score.split(":").map(Number);
+        teams[idx].score += sign * currentWager;
+        if (sign > 0) playTone(880, 0.18);
+        else playTone(200, 0.2, "sawtooth");
+        closeClueTile();
+      });
+    });
+    const sp = document.getElementById("scoring-panel");
+    sp.classList.remove("hidden");
+    sp.classList.add("flex");
+  }
+
+  document.getElementById("reveal-answer-btn").addEventListener("click", revealClueAnswer);
+
+  function closeClueTile() {
+    stopClueTimer();
+    if (currentTile) usedTiles.add(currentTile.key);
+    if (teams.length > 0) activeTeamIdx = (activeTeamIdx + 1) % teams.length;
+    clueModal.classList.add("hidden");
+    clueModal.classList.remove("flex");
+    renderBoard();
+    renderScoreboard();
+  }
+
+  document.getElementById("skip-clue-btn").addEventListener("click", closeClueTile);
+
+  function startNewGame() {
+    const names = Array.from(teamInputsEl.querySelectorAll("input")).map((inp, i) => inp.value.trim() || `Team ${i + 1}`);
+    teams = names.map(name => ({ name, score: 0 }));
+    activeTeamIdx = 0;
+    usedTiles = new Set();
+    boardCategories = pickCategories();
+    assignDailyDoubles();
+    setupScreen.classList.add("hidden");
+    setupScreen.classList.remove("flex");
+    gameShell.classList.remove("hidden");
+    gameShell.classList.add("flex");
+    renderScoreboard();
+    renderBoard();
+    playTone(523, 0.1);
+    setTimeout(() => playTone(659, 0.12), 100);
+    setTimeout(() => playTone(784, 0.2), 200);
+  }
+  startGameBtn.addEventListener("click", startNewGame);
+
+  document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById("sound-icon").textContent = soundEnabled ? "🔊" : "🔇";
+    document.getElementById("sound-label").textContent = soundEnabled ? "SFX On" : "Muted";
+  });
+
+  document.getElementById("reset-game-btn").addEventListener("click", () => {
+    resetModal.classList.remove("hidden");
+    resetModal.classList.add("flex");
+  });
+  document.getElementById("cancel-reset-btn").addEventListener("click", () => {
+    resetModal.classList.add("hidden");
+    resetModal.classList.remove("flex");
+  });
+  document.getElementById("confirm-reset-btn").addEventListener("click", () => {
+    resetModal.classList.add("hidden");
+    resetModal.classList.remove("flex");
+    teams.forEach(t => t.score = 0);
+    usedTiles = new Set();
+    assignDailyDoubles();
+    renderScoreboard();
+    renderBoard();
+    showToast("Game reset!");
+  });
+
+  // --- Final Jeopardy Mandatory 120s Timer (Reveal ALWAYS Unlocked) ---
+  function stopFjTimer() {
+    clearInterval(fjTimer);
+    fjTimer = null;
+  }
+
+  function updateFjTimerUI() {
+    const disp = document.getElementById("fj-timer-display");
+    disp.textContent = Math.max(0, fjTime);
+    if (fjTime <= 15 && fjTime > 0) {
+      disp.classList.remove("text-amber-300", "text-rose-500");
+      disp.classList.add("text-rose-400", "animate-pulse");
+    } else if (fjTime <= 0) {
+      disp.classList.remove("text-amber-300", "text-rose-400", "animate-pulse");
+      disp.classList.add("text-rose-500");
+    } else {
+      disp.classList.remove("text-rose-400", "text-rose-500", "animate-pulse");
+      disp.classList.add("text-amber-300");
+    }
+  }
+
+  function resetFjTimer() {
+    stopFjTimer();
+    fjTime = MUST_TIMER_SECONDS;
+    updateFjTimerUI();
+  }
+
+  function startFjMustTimer() {
+    resetFjTimer();
+    fjTimer = setInterval(() => {
+      fjTime--;
+      updateFjTimerUI();
+      if (fjTime <= 0) {
+        stopFjTimer();
+        playTone(180, 0.4, "sawtooth", 0.1);
+        showToast("Time's up!");
+        revealFjAnswer();
+      }
+    }, 1000);
+  }
+
+  document.getElementById("final-jeopardy-btn").addEventListener("click", () => {
+    let usedFJ = loadUsedFJ();
+    let availFJ = FINAL_JEOPARDY_POOL.filter(q => !usedFJ.includes(q.category + "::" + q.answer));
+    if (availFJ.length === 0) {
+      usedFJ = [];
+      availFJ = [...FINAL_JEOPARDY_POOL];
+    }
+    currentFJ = availFJ[Math.floor(Math.random() * availFJ.length)];
+    saveUsedFJ([...usedFJ, currentFJ.category + "::" + currentFJ.answer]);
+    document.getElementById("fj-category-name").textContent = currentFJ.category;
+    document.getElementById("fj-wager-inputs").innerHTML = teams.map((t, i) => {
+      const maxW = Math.max(1000, t.score);
+      return `<div class="bg-black/35 border border-cyan-300/30 rounded-xl p-3 text-left">
+        <p class="text-xs font-bold text-cyan-200">${t.name} (${formatMoney(t.score)})</p>
+        <input type="number" min="0" max="${maxW}" value="${Math.min(maxW, 500)}" data-fj-w="${i}" class="mt-1.5 w-full px-3 py-2 rounded-lg bg-black/50 border border-cyan-300/40 text-white font-bold" />
+      </div>`;
+    }).join("");
+    document.getElementById("fj-phase-wager").classList.remove("hidden");
+    document.getElementById("fj-phase-wager").classList.add("flex");
+    document.getElementById("fj-phase-clue").classList.add("hidden");
+    document.getElementById("fj-phase-clue").classList.remove("flex");
+    document.getElementById("fj-phase-winner").classList.add("hidden");
+    document.getElementById("fj-phase-winner").classList.remove("flex");
+    fjModal.classList.remove("hidden");
+    fjModal.classList.add("flex");
+  });
+
+  document.getElementById("fj-reveal-clue-btn").addEventListener("click", () => {
+    fjWagers = teams.map((t, i) => {
+      const maxW = Math.max(1000, t.score);
+      const v = Number(document.querySelector(`[data-fj-w="${i}"]`).value) || 0;
+      return Math.max(0, Math.min(maxW, v));
+    });
+    document.getElementById("fj-clue-text").textContent = currentFJ.clue;
+    document.getElementById("fj-answer-text").textContent = currentFJ.answer;
+    document.getElementById("fj-answer-box").classList.add("hidden");
+    document.getElementById("fj-scoring-panel").classList.add("hidden");
+    document.getElementById("fj-scoring-panel").classList.remove("flex");
+    document.getElementById("fj-reveal-answer-btn").classList.remove("hidden");
+    document.getElementById("fj-phase-wager").classList.add("hidden");
+    document.getElementById("fj-phase-wager").classList.remove("flex");
+    document.getElementById("fj-phase-clue").classList.remove("hidden");
+    document.getElementById("fj-phase-clue").classList.add("flex");
+    startFjMustTimer();
+  });
+
+  function revealFjAnswer() {
+    stopFjTimer();
+    playTone(740, 0.14);
+    document.getElementById("fj-answer-box").classList.remove("hidden");
+    document.getElementById("fj-reveal-answer-btn").classList.add("hidden");
+    document.getElementById("fj-scoring-rows").innerHTML = teams.map((t, i) => `
+      <div class="bg-black/35 border border-cyan-300/30 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="text-left"><p class="font-bold text-sm">${t.name}</p><p class="text-xs text-amber-300">Wager: ${formatMoney(fjWagers[i])}</p></div>
+        <div class="flex gap-1.5">
+          <button type="button" data-fjs="${i}:1" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black cursor-pointer">✓</button>
+          <button type="button" data-fjs="${i}:-1" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-black cursor-pointer">✗</button>
+        </div>
+      </div>
+    `).join("");
+    document.querySelectorAll("[data-fjs]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [idx, sign] = btn.dataset.fjs.split(":").map(Number);
+        if (btn.parentElement.dataset.done) return;
+        btn.parentElement.dataset.done = "1";
+        teams[idx].score += sign * fjWagers[idx];
+        btn.parentElement.classList.add("opacity-50");
+        renderScoreboard();
+      });
+    });
+    document.getElementById("fj-scoring-panel").classList.remove("hidden");
+    document.getElementById("fj-scoring-panel").classList.add("flex");
+  }
+
+  document.getElementById("fj-reveal-answer-btn").addEventListener("click", revealFjAnswer);
+
+  document.getElementById("fj-finish-btn").addEventListener("click", () => {
+    stopFjTimer();
+    const sorted = [...teams].sort((a, b) => b.score - a.score);
+    document.getElementById("winner-banner").textContent = `🏆 ${sorted[0].name} Wins!`;
+    document.getElementById("final-leaderboard").innerHTML = sorted.map((t, i) => `
+      <div class="flex items-center justify-between px-4 py-3 rounded-xl ${i === 0 ? "bg-amber-400/20 border-2 border-amber-300" : "bg-black/35 border border-white/15"}">
+        <span class="font-bold">#${i + 1} ${t.name}</span>
+        <span class="font-display font-black text-amber-300">${formatMoney(t.score)}</span>
+      </div>
+    `).join("");
+    document.getElementById("fj-phase-clue").classList.add("hidden");
+    document.getElementById("fj-phase-clue").classList.remove("flex");
+    document.getElementById("fj-phase-winner").classList.remove("hidden");
+    document.getElementById("fj-phase-winner").classList.add("flex");
+    launchConfetti();
+  });
+
+  document.getElementById("fj-close-btn").addEventListener("click", () => {
+    stopFjTimer();
+    fjModal.classList.add("hidden");
+    fjModal.classList.remove("flex");
+  });
+  document.getElementById("fj-play-again-btn").addEventListener("click", () => {
+    stopFjTimer();
+    fjModal.classList.add("hidden");
+    fjModal.classList.remove("flex");
+    startNewGame();
+  });
+
+  renderSetupInputs();
+});
+  </script>
+  <script>
+    (function spawnFlyers() {
+      const layer = document.getElementById("fly-layer");
+      if (!layer) return;
+      const props = ["🎬", "🎟️", "🍿", "🎞️", "🏆", "⭐", "🎤", "💃", "🚂", "👑", "🕶️", "🎧"];
+      const count = window.innerWidth < 640 ? 9 : 16;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "flyer";
+        el.textContent = props[i % props.length];
+        el.style.setProperty("--y-start", (6 + Math.random() * 82).toFixed(1) + "vh");
+        el.style.setProperty("--y-mid", (6 + Math.random() * 82).toFixed(1) + "vh");
+        el.style.setProperty("--y-end", (6 + Math.random() * 82).toFixed(1) + "vh");
+        el.style.setProperty("--dur", (13 + Math.random() * 14).toFixed(1) + "s");
+        el.style.setProperty("--delay", (-Math.random() * 20).toFixed(1) + "s");
+        el.style.setProperty("--scale", (0.75 + Math.random() * 0.65).toFixed(2));
+        el.style.setProperty("--r-start", (-30 + Math.random() * 60).toFixed(0) + "deg");
+        el.style.setProperty("--r-mid", (-25 + Math.random() * 50).toFixed(0) + "deg");
+        el.style.setProperty("--r-end", (-35 + Math.random() * 70).toFixed(0) + "deg");
+        layer.appendChild(el);
+      }
+    })();
+  </script>
+</body>
+</html>

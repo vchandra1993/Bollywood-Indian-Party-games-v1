@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Indian Bollywood Party Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background-color: #09061e;
+      color: #ffffff;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 1024px) and (min-height: 820px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    .font-display { font-family: "Cinzel", serif; }
+
+    /* Animated Colorful Aurora Orbs */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.22) 0%, transparent 50%),
+        linear-gradient(160deg, #0d0728 0%, #09133a 50%, #16072b 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(75px);
+      opacity: 0.5;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px; height: 340px;
+      background: #ec4899;
+      top: -80px; left: -60px;
+    }
+    .orb-2 {
+      width: 380px; height: 380px;
+      background: #f59e0b;
+      top: 10%; right: -100px;
+      animation-delay: -4s;
+    }
+    .orb-3 {
+      width: 360px; height: 360px;
+      background: #06b6d4;
+      bottom: -100px; left: 25%;
+      animation-delay: -7s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 28px) scale(1.12); }
+    }
+
+    /* Subtle dot grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* Shimmering Title */
+    .title-gradient {
+      background: linear-gradient(90deg, #fde047 0%, #fb923c 30%, #f472b6 65%, #fde047 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      position: relative;
+      background: rgba(16, 18, 52, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 1.75rem;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-classic {
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .card-classic:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: rgba(103, 232, 249, 0.95);
+      box-shadow: 0 24px 60px rgba(14, 165, 233, 0.32), 0 0 30px rgba(139, 92, 246, 0.28);
+    }
+
+    .card-spin {
+      border: 1.5px solid rgba(244, 114, 182, 0.48);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .card-spin:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: rgba(253, 224, 71, 0.92);
+      box-shadow: 0 24px 60px rgba(236, 72, 153, 0.32), 0 0 30px rgba(245, 158, 11, 0.25);
+    }
+
+    .glass-card:active {
+      transform: scale(0.985);
+    }
+
+    .btn-classic {
+      background: linear-gradient(90deg, #06b6d4 0%, #6366f1 100%);
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.38);
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-spin {
+      background: linear-gradient(90deg, #f59e0b 0%, #ec4899 100%);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.38);
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .glass-card:hover .btn-classic,
+    .glass-card:hover .btn-spin {
+      filter: brightness(1.1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .title-gradient { animation: none; }
+    }
+
+    /* Flying / Sliding Cinema Motion Layer */
+    .marquee-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0.22;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 18px;
+      animation: slideLeft 28s linear infinite;
+    }
+    .marquee-track.reverse {
+      animation: slideRight 34s linear infinite;
+    }
+    @keyframes slideLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes slideRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .reel-pill {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .fly-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .flyer {
+      position: absolute;
+      font-size: clamp(1.5rem, 3.2vw, 2.75rem);
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+      will-change: transform, opacity;
+      animation: flyAcross var(--dur, 16s) linear var(--delay, 0s) infinite;
+    }
+    @keyframes flyAcross {
+      0% {
+        transform: translate3d(-14vw, var(--y-start, 20vh), 0) rotate(var(--r-start, -18deg)) scale(var(--scale, 1));
+        opacity: 0;
+      }
+      10% { opacity: 0.85; }
+      50% {
+        transform: translate3d(52vw, var(--y-mid, 12vh), 0) rotate(var(--r-mid, 14deg)) scale(calc(var(--scale, 1) * 1.08));
+        opacity: 0.92;
+      }
+      90% { opacity: 0.85; }
+      100% {
+        transform: translate3d(116vw, var(--y-end, 26vh), 0) rotate(var(--r-end, 28deg)) scale(var(--scale, 1));
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track, .flyer { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col px-4 py-4 sm:px-6 lg:px-10 selection:bg-pink-400 selection:text-slate-950">
+
+  <!-- Animated Colorful Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- Sliding Marquee Ribbons -->
+  <div class="marquee-stage flex flex-col justify-between py-6" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="reel-pill">🎬 Indian Bollywood Party Games</span>
+      <span class="reel-pill">⚡ Daily Doubles</span>
+      <span class="reel-pill">🎡 Filmy Spin</span>
+      <span class="reel-pill">💃 Dance Floor Hits</span>
+      <span class="reel-pill">🏆 Final Jeopardy</span>
+      <span class="reel-pill">🎬 Indian Bollywood Party Games</span>
+      <span class="reel-pill">⚡ Daily Doubles</span>
+      <span class="reel-pill">🎡 Filmy Spin</span>
+      <span class="reel-pill">💃 Dance Floor Hits</span>
+      <span class="reel-pill">🏆 Final Jeopardy</span>
+    </div>
+    <div class="marquee-track reverse">
+      <span class="reel-pill">🚂 DDLJ</span>
+      <span class="reel-pill">🎓 3 Idiots</span>
+      <span class="reel-pill">🥊 Dangal</span>
+      <span class="reel-pill">👻 Stree 2</span>
+      <span class="reel-pill">🎤 Gully Boy</span>
+      <span class="reel-pill">🚂 DDLJ</span>
+      <span class="reel-pill">🎓 3 Idiots</span>
+      <span class="reel-pill">🥊 Dangal</span>
+      <span class="reel-pill">👻 Stree 2</span>
+      <span class="reel-pill">🎤 Gully Boy</span>
+    </div>
+  </div>
+
+  <!-- Flying Cinema Objects -->
+  <div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
+
+  <main class="w-full max-w-[1320px] mx-auto flex-1 min-h-0 flex flex-col justify-between text-center relative z-10 py-1 sm:py-2">
+
+    <!-- Header Block -->
+    <header class="shrink-0">
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mb-3">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-amber-200 text-xs font-bold tracking-[0.18em] uppercase shadow-lg">
+          <span>✨</span>
+          <span>Indian Bollywood Party Games</span>
+          <span>✨</span>
+        </div>
+        <button id="bgm-btn" type="button" aria-pressed="false"
+          class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pink-500/15 hover:bg-pink-500/25 border border-pink-300/50 text-pink-200 text-xs font-bold tracking-[0.12em] uppercase shadow-lg cursor-pointer transition">
+          <span id="bgm-icon">🔇</span>
+          <span id="bgm-label">Music Off</span>
+        </button>
+      </div>
+
+      <h1 class="font-display title-gradient text-3xl sm:text-5xl lg:text-6xl font-black tracking-wide drop-shadow-xl leading-tight">
+        INDIAN BOLLYWOOD PARTY GAMES
+      </h1>
+
+      <p class="text-slate-200/90 text-sm sm:text-base lg:text-lg max-w-3xl mx-auto mt-2.5 leading-relaxed">
+        Pick your party game below for house gatherings and game nights. Both games include custom team scoring, timers, sound effects, and anti-repeat tracking.
+      </p>
+    </header>
+
+    <!-- Game Selection Grid (2 Cards) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8 text-left items-stretch flex-1 min-h-0 my-5 lg:my-6">
+
+      <!-- Card 1: Classic Full Mix Jeopardy -->
+      <a href="classic.html" class="glass-card card-classic p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 group no-underline min-h-0">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center text-2xl sm:text-3xl shadow-lg shadow-cyan-500/30 shrink-0">
+              🏆
+            </div>
+            <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+              Trivia Board
+            </span>
+          </div>
+
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white mb-2 group-hover:text-cyan-300 transition-colors">
+            Classic Full Mix Jeopardy
+          </h2>
+          <p class="text-slate-200/90 text-sm sm:text-base leading-relaxed mb-4">
+            A 5×5 Bollywood trivia board with rotating categories, hidden Daily Doubles, and Final Jeopardy.
+          </p>
+
+          <!-- Feature Chips -->
+          <div class="flex flex-wrap gap-2 text-xs font-semibold mb-4">
+            <span class="px-3 py-1 rounded-xl bg-cyan-400/15 border border-cyan-300/30 text-cyan-200">1–4 Teams</span>
+            <span class="px-3 py-1 rounded-xl bg-indigo-400/15 border border-indigo-300/30 text-indigo-200">Daily Doubles</span>
+            <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-slate-100">20s / 30s Timers</span>
+            <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-slate-100">Final Jeopardy</span>
+          </div>
+
+          <!-- How to Play Inside Card -->
+          <div class="bg-black/35 border border-cyan-300/25 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-200 space-y-1.5">
+            <p class="font-bold text-cyan-300 uppercase tracking-wider text-xs">📖 How to Play</p>
+            <p>• <strong>Setup:</strong> Pick 1–4 teams, enter names, and click any scoreboard card to set the active team.</p>
+            <p>• <strong>Board &amp; Wagers:</strong> Pick a $200–$1,000 tile, use the 20s timer, reveal the answer, and score <strong>✓</strong> or <strong>✗</strong> (Daily Doubles unlock custom wagers).</p>
+            <p>• <strong>Final Jeopardy:</strong> Max wager is 100% of your score ($1,000 floor) with a 30s timer and winner podium.</p>
+          </div>
+        </div>
+
+        <div class="btn-classic w-full py-3.5 lg:py-4 rounded-2xl font-bold text-white text-center text-sm sm:text-base lg:text-lg tracking-wide uppercase flex items-center justify-center gap-2 shrink-0">
+          <span>Play Classic Jeopardy</span>
+          <span class="transition-transform group-hover:translate-x-1">→</span>
+        </div>
+      </a>
+
+      <!-- Card 2: Filmy Spin 2-Wheel Game -->
+      <a href="filmy-spin.html" class="glass-card card-spin p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 group no-underline min-h-0">
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-500 flex items-center justify-center text-2xl sm:text-3xl shadow-lg shadow-pink-500/30 shrink-0">
+              🎡
+            </div>
+            <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-300/40 text-pink-200 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+              2-Wheel Spin
+            </span>
+          </div>
+
+          <h2 class="font-display text-2xl sm:text-3xl font-black text-white mb-2 group-hover:text-amber-300 transition-colors">
+            Filmy Spin!
+          </h2>
+          <p class="text-slate-200/90 text-sm sm:text-base leading-relaxed mb-4">
+            Spin a 50-word Hindi wheel and a Selection wheel together for singing, movies, dialogues, and hooksteps.
+          </p>
+
+          <!-- Feature Chips -->
+          <div class="flex flex-wrap gap-2 text-xs font-semibold mb-4">
+            <span class="px-3 py-1 rounded-xl bg-amber-400/15 border border-amber-300/30 text-amber-200">50 Hindi Words</span>
+            <span class="px-3 py-1 rounded-xl bg-pink-400/15 border border-pink-300/30 text-pink-200">120s Timer</span>
+            <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-slate-100">No Repeats</span>
+            <span class="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-slate-100">No Negatives</span>
+          </div>
+
+          <!-- How to Play Inside Card -->
+          <div class="bg-black/35 border border-pink-300/25 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-200 space-y-1.5">
+            <p class="font-bold text-amber-300 uppercase tracking-wider text-xs">📖 How to Play</p>
+            <p>• <strong>Spin Both Wheels:</strong> Land on a Hindi word (100–500 pts) and a Selection task (100–500 pts); matches magnify on stop.</p>
+            <p>• <strong>120s Scoring:</strong> Complete the challenge within 120 seconds to earn <strong>both wheel points added together</strong>—zero penalty for misses.</p>
+            <p>• <strong>No Repeats &amp; Finish:</strong> Played words drop out automatically; hit <strong>End Game</strong> anytime to crown the winner.</p>
+          </div>
+        </div>
+
+        <div class="btn-spin w-full py-3.5 lg:py-4 rounded-2xl font-bold text-white text-center text-sm sm:text-base lg:text-lg tracking-wide uppercase flex items-center justify-center gap-2 shrink-0">
+          <span>Play Filmy Spin!</span>
+          <span class="transition-transform group-hover:translate-x-1">→</span>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="shrink-0 text-xs sm:text-sm text-slate-300/75 pb-1">
+      Indian Bollywood Party Games • Curated &amp; hosted by Vineet Chandra • Anti-repeat history is saved separately per game.
+    </footer>
+
+  </main>
+
+  <script>
+    (function spawnFlyers() {
+      const layer = document.getElementById("fly-layer");
+      if (!layer) return;
+      const props = ["🎬", "🎟️", "🍿", "🎞️", "🏆", "⭐", "🎤", "💃", "🎡", "👑", "🕶️", "🎧"];
+      const count = window.innerWidth < 640 ? 9 : 16;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "flyer";
+        el.textContent = props[i % props.length];
+        el.style.setProperty("--y-start", (6 + Math.random() * 82).toFixed(1) + "vh");
+        el.style.setProperty("--y-mid", (6 + Math.random() * 82).toFixed(1) + "vh");
+        el.style.setProperty("--y-end", (6 + Math.random() * 82).toFixed(1) + "vh");
+        el.style.setProperty("--dur", (13 + Math.random() * 14).toFixed(1) + "s");
+        el.style.setProperty("--delay", (-Math.random() * 20).toFixed(1) + "s");
+        el.style.setProperty("--scale", (0.75 + Math.random() * 0.65).toFixed(2));
+        el.style.setProperty("--r-start", (-30 + Math.random() * 60).toFixed(0) + "deg");
+        el.style.setProperty("--r-mid", (-25 + Math.random() * 50).toFixed(0) + "deg");
+        el.style.setProperty("--r-end", (-35 + Math.random() * 70).toFixed(0) + "deg");
+        layer.appendChild(el);
+      }
+    })();
+  </script>
+  <script>
+    (function setupBGM() {
+      const btn = document.getElementById("bgm-btn");
+      const icon = document.getElementById("bgm-icon");
+      const label = document.getElementById("bgm-label");
+      if (!btn) return;
+
+      let ctx = null;
+      let masterGain = null;
+      let loopTimer = null;
+      let playing = false;
+      let step = 0;
+
+      const scale = [261.63, 293.66, 329.63, 369.99, 392.00, 440.00, 493.88, 523.25];
+      const bassLine = [130.81, 130.81, 146.83, 146.83, 164.81, 164.81, 146.83, 196.00];
+      const melodyPattern = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 6, 7, 6, 4, 2];
+
+      function initAudio() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.08;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === "suspended") {
+          ctx.resume();
+        }
+      }
+
+      function playNote(freq, startTime, duration, type, volume) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      }
+
+      function scheduleTick() {
+        if (!playing || !ctx) return;
+        const now = ctx.currentTime;
+        const mIdx = melodyPattern[step % melodyPattern.length];
+        const bIdx = Math.floor(step / 2) % bassLine.length;
+
+        playNote(scale[mIdx], now, 0.28, "triangle", 0.55);
+        if (step % 2 === 0) {
+          playNote(bassLine[bIdx], now, 0.48, "sine", 0.7);
+          playNote(scale[(mIdx + 2) % scale.length], now, 0.22, "sine", 0.22);
+        }
+        step++;
+      }
+
+      function setPlaying(next) {
+        playing = next;
+        btn.setAttribute("aria-pressed", String(playing));
+        if (playing) {
+          initAudio();
+          icon.textContent = "🔊";
+          label.textContent = "Music On";
+          btn.classList.remove("bg-pink-500/15", "text-pink-200");
+          btn.classList.add("bg-emerald-500/20", "border-emerald-300/60", "text-emerald-200");
+          scheduleTick();
+          loopTimer = setInterval(scheduleTick, 290);
+        } else {
+          if (loopTimer) {
+            clearInterval(loopTimer);
+            loopTimer = null;
+          }
+          icon.textContent = "🔇";
+          label.textContent = "Music Off";
+          btn.classList.add("bg-pink-500/15", "text-pink-200");
+          btn.classList.remove("bg-emerald-500/20", "border-emerald-300/60", "text-emerald-200");
+        }
+      }
+
+      btn.addEventListener("click", () => setPlaying(!playing));
+    })();
+  </script>
+</body>
+</html>
